@@ -203,7 +203,8 @@ export default {
 
   // ---- Journée sur Stardom
   'Stardom is one of the largest yachts offering shared sailings in Dubai. Three decks give you plenty of room to move between the sun deck, the lounge areas and the bar, while the resident DJ sets the mood. The brunch sailing is the sunniest, the sundowner catches golden hour over Palm Jumeirah, and the nightfall sailing shows the skyline lit up.': 'Stardom est l’un des plus grands yachts proposant des sorties partagées à Dubaï. Ses trois ponts laissent tout l’espace pour passer du pont soleil aux salons et au bar, pendant que le DJ du bord donne le ton. Le départ brunch est le plus ensoleillé, le coucher de soleil profite de l’heure dorée sur Palm Jumeirah, et le départ nocturne dévoile les gratte-ciel illuminés.',
-  'Dress: smart casual, swimwear for the day sailings': 'Tenue : chic décontracté, maillot de bain pour les départs en journée',
+  'Nightfall sailing (9 pm): guests 21+ only, ID checked before boarding. Children are welcome on the brunch (1 pm) and sundowner (5 pm) sailings.': 'Départ Nightfall (21 h) : réservé aux plus de 21 ans, pièce d’identité vérifiée avant l’embarquement. Les enfants sont les bienvenus aux départs brunch (13 h) et coucher de soleil (17 h).',
+  'Dress: smart casual, swimwear for the day sailings':'Tenue : chic décontracté, maillot de bain pour les départs en journée',
   'Food and drinks served on board; outside food and drinks are not allowed': 'Repas et boissons servis à bord ; nourriture et boissons extérieures non autorisées',
 
   // ---- Soirée en yacht
