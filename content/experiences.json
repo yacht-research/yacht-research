@@ -64,10 +64,11 @@
             "/images/experiences/superyacht-experience/02",
             "/images/experiences/superyacht-experience/03"
         ],
-        "from": 399,
+        "from": 371,
         "about": "Stardom is one of the largest yachts offering shared sailings in Dubai. Three decks give you plenty of room to move between the sun deck, the lounge areas and the bar, while the resident DJ sets the mood. The brunch sailing is the sunniest, the sundowner catches golden hour over Palm Jumeirah, and the nightfall sailing shows the skyline lit up.",
         "meet": "Dubai Harbour. The exact berth is sent with your confirmation.",
         "info": [
+            "Nightfall sailing (9 pm): guests 21+ only, ID checked before boarding. Children are welcome on the brunch (1 pm) and sundowner (5 pm) sailings.",
             "Dress: smart casual, swimwear for the day sailings",
             "Please arrive 25 minutes before departure: the yacht leaves on time.",
             "Food and drinks served on board; outside food and drinks are not allowed"
@@ -228,7 +229,7 @@
             "/images/experiences/dinner-cruise/02",
             "/images/experiences/dinner-cruise/03"
         ],
-        "from": 183,
+        "from": 170,
         "about": "An evening cruise along Dubai Marina aboard a 125ft event yacht. You are welcomed on a red carpet, then enjoy an international buffet with a live cooking station and live music as the skyline lights up. The sunset sailing leaves around 5 pm, the dinner sailing around 8:30 pm.",
         "meet": "Dubai Marina, behind Al Majara Towers (DMCC metro station is the closest). The exact meeting point is sent with your confirmation.",
         "info": [
