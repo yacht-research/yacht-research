@@ -45,7 +45,7 @@
     ],
     "updated": "2026-11-15",
     "extras": {
-        "checked": "2026-11-27",
+        "checked": "2026-12-07",
         "source": "public",
         "items": [
             {
@@ -423,6 +423,14 @@
                 "fr": "Jet-ski 1 heure",
                 "p": 740,
                 "d": 800
+            },
+            {
+                "k": "water-10",
+                "g": "Watersports",
+                "n": "E-Foil",
+                "fr": "E-foil",
+                "p": 1100,
+                "d": 1200
             },
             {
                 "k": "misc-31",

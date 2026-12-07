@@ -51,7 +51,7 @@
     "video": "/videos/yachts/icon-110ft-dubai.mp4",
     "video_poster": "/videos/yachts/icon-110ft-dubai.jpg",
     "extras": {
-        "checked": "2026-11-27",
+        "checked": "2026-12-07",
         "source": "public",
         "items": [
             {
@@ -431,6 +431,14 @@
                 "d": 800
             },
             {
+                "k": "water-10",
+                "g": "Watersports",
+                "n": "E-Foil",
+                "fr": "E-foil",
+                "p": 1100,
+                "d": 1200
+            },
+            {
                 "k": "misc-31",
                 "g": "Decorations",
                 "n": "12 Rose Bouquet",
@@ -531,6 +539,22 @@
                 "g": "Decorations",
                 "n": "Mermaid Theme Package",
                 "fr": "Décor sirène",
+                "p": 4600,
+                "d": 5000
+            },
+            {
+                "k": "misc-30",
+                "g": "Decorations",
+                "n": "Wedding Decor Package",
+                "fr": "Décoration de mariage",
+                "p": 9200,
+                "d": 10000
+            },
+            {
+                "k": "misc-18",
+                "g": "Decorations",
+                "n": "Casino Theme Package",
+                "fr": "Décor casino",
                 "p": 4600,
                 "d": 5000
             },
