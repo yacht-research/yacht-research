@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = '89'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
+const V = '91'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
 const U = (id, w = 1800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 
 // Les premières photos de chaque page se chargent dès l'ouverture, au lieu d'attendre qu'on arrive dessus.
@@ -266,6 +266,7 @@ const SX_MODAL = `<div class="sx-modal" id="sx-modal" hidden role="dialog" aria-
       <label class="field"><span data-sx-a>Adults</span><select name="adults">${Array.from({ length: 21 }, (_, i) => `<option${i === 2 ? ' selected' : ''}>${i}</option>`).join('')}</select></label>
       <label class="field"><span data-sx-c>Children</span><select name="children">${Array.from({ length: 21 }, (_, i) => `<option>${i}</option>`).join('')}</select></label>
     </div>
+    <p class="sx-fee" data-sx-age hidden style="margin:-6px 0 0"></p>
     <label class="field"><span>Full name</span><input name="name" autocomplete="name" maxlength="32" required></label>
     <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" maxlength="64" required></label>
     <label class="field"><span>Phone (with country code)</span><input name="phone" type="tel" autocomplete="tel" placeholder="+971 50 123 4567" required></label>
