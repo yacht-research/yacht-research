@@ -31,6 +31,8 @@
     'Add-ons on request': 'Add-ons sur demande',
     'Add-ons are arranged on request. To include them, message us on WhatsApp instead of paying here: we book your seats together with the add-ons and send you the payment details.': 'Les add-ons sont sur demande. Pour en ajouter, écrivez-nous sur WhatsApp au lieu de payer ici : nous réservons vos places avec les add-ons et vous envoyons les détails du paiement.',
     'Price unavailable for this selection.':'Prix indisponible pour cette sélection.',
+    'Calculating your price…': 'Calcul de votre prix…',
+    'Our booking system is busy for a few seconds. Please try again.': 'Notre système de réservation est très demandé pendant quelques secondes. Merci de réessayer.',
     '(Dubai time)': '(heure de Dubaï)', 'at': 'à', 'Adults': 'Adultes', 'Children': 'Enfants',
     'Redirecting to payment… ': 'Redirection vers le paiement… ', 'Pay securely ': 'Payer en toute sécurité ',
     'Something went wrong. Please try again or contact us on WhatsApp.': 'Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.',
@@ -45,6 +47,9 @@
   var was = function (w) { return w > 0 ? '<s class="sx-was" title="' + L('Price when booking direct') + '">' + aed(w) + '</s> ' : ''; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ERR = { departure_unavailable: L('This departure is now full. Please choose another time.'), booking_unavailable: L('This departure is now full. Please choose another time.'), price_changed: L('The price has just changed. Please check the new total.'), invalid_phone: L('Please enter your phone number with the country code, e.g. +971 50 123 4567.'), invalid_email: L('Please enter a valid email address.'), invalid_name: L('Please enter your full name.'), invalid_guests: L('Choose between 1 and 20 guests.'), bookings_closed: L('Online booking is not open yet. Send us an enquiry instead.') };
+  // Erreurs passagères (système de réservation très sollicité, coupure réseau) : jamais « prix indisponible »
+  var BUSY = { rate_limited: 1, temporarily_unavailable: 1, request_in_progress: 1, network_error: 1, http_500: 1, http_502: 1, http_503: 1, http_504: 1 };
+  ['rate_limited', 'temporarily_unavailable', 'request_in_progress', 'network_error'].forEach(function (k) { ERR[k] = L('Our booking system is busy for a few seconds. Please try again.'); });
 
   // Galerie de chaque carte
   cards.forEach(function (c) {
@@ -205,16 +210,25 @@
     });
   }
 
-  var qTimer;
-  function quote() {
+  var qTimer, qSeq = 0;
+  function quote(attempt) {
     clearTimeout(qTimer);
+    attempt = attempt || 0;
+    var seq = attempt ? qSeq : ++qSeq;
     var tot = modal.querySelector('[data-sx-total]'); tot.textContent = '…';
+    if (!attempt) err.textContent = '';
     qTimer = setTimeout(function () {
       var a = +form.adults.value, c = +form.children.value;
       if (a + c < 1) { tot.textContent = '—'; return; }
+      // Erreur passagère : on retente sans rien afficher d'alarmant (jusqu'à 5 fois, toutes les 3 s)
+      var retry = function () {
+        if (seq !== qSeq) return;
+        if (attempt < 5) { err.textContent = L('Calculating your price…'); quote(attempt + 1); }
+        else { tot.textContent = '—'; err.textContent = L('Our booking system is busy for a few seconds. Please try again.'); }
+      };
       fetch('/api/sx/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ departure_id: state.dep.id, adults: a, children: c }) })
-        .then(function (r) { return r.json(); }).then(function (q) { state.pay = q.total_aed ? aed(q.pay_aed || q.total_aed) : '—'; tot.innerHTML = q.total_aed ? was(q.was_aed) + state.pay : '—'; var fe = modal.querySelector('[data-sx-fee]'); if (fe) fe.textContent = q.card_fee_aed ? (FR ? 'Dont ' + aed(q.card_fee_aed) + ' de frais de paiement par carte (' + String(q.card_fee_pct).replace('.', ',') + ' %). Aucun frais par virement.' : 'Includes ' + aed(q.card_fee_aed) + ' card processing fee (' + q.card_fee_pct + '%). No fee by bank transfer.') : ''; err.textContent = q.error ? (ERR[q.error] || L('Price unavailable for this selection.')) : ''; });
-    }, 250);
+        .then(function (r) { return r.json(); }).then(function (q) { if (seq !== qSeq) return; if (q.error && BUSY[q.error]) return retry(); state.pay = q.total_aed ? aed(q.pay_aed || q.total_aed) : '—'; tot.innerHTML = q.total_aed ? was(q.was_aed) + state.pay : '—'; var fe = modal.querySelector('[data-sx-fee]'); if (fe) fe.textContent = q.card_fee_aed ? (FR ? 'Dont ' + aed(q.card_fee_aed) + ' de frais de paiement par carte (' + String(q.card_fee_pct).replace('.', ',') + ' %). Aucun frais par virement.' : 'Includes ' + aed(q.card_fee_aed) + ' card processing fee (' + q.card_fee_pct + '%). No fee by bank transfer.') : ''; err.textContent = q.error ? (ERR[q.error] || L('Price unavailable for this selection.')) : ''; }).catch(retry);
+    }, attempt ? 3000 : 250);
   }
 
   // Add-ons de l'expérience : sur demande (l'API ne permet pas de les réserver), le client nous contacte sur WhatsApp

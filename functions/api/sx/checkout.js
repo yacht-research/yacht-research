@@ -23,17 +23,17 @@ export async function onRequestPost({ env, request }) {
   if (!phone) return json({ error: 'invalid_phone' }, 400);
 
   // 1) la sortie existe toujours et a encore des places
-  const list = await xc(env, '/departures?date=' + date);
+  const list = await xc(env, '/departures?date=' + date, { retries: 3 });
   if (!list.ok) return json({ error: list.code }, 424);
   const dep = (list.data.departures || []).find(d => d.id === departure_id);
   if (!dep || dep.availability === 'None') return json({ error: 'departure_unavailable' }, 409);
 
   // 2) prix B2B actuel, puis 3) contrôle à blanc de la réservation (format + prix, sans rien bloquer)
-  const q = await xc(env, '/quote', { method: 'POST', body: { departure_id, adults, children, featured: false } });
+  const q = await xc(env, '/quote', { method: 'POST', body: { departure_id, adults, children, featured: false }, retries: 3 });
   if (!q.ok) return json({ error: q.code }, 409);
   const b2b = q.data.total_minor;
   const booking = { departure_id, adults, children, featured: false, name, phone, email: env.SX_GUEST_EMAIL || email, expected_total_minor: b2b };
-  const dry = await xc(env, '/validate-booking', { method: 'POST', body: booking });
+  const dry = await xc(env, '/validate-booking', { method: 'POST', body: booking, retries: 3 });
   if (!dry.ok && (dry.code === 'payment_required' || dry.status === 402)) {
     // Wallet Xclusive insuffisant : le client ne paie pas, il est invité à nous contacter (sans mention du wallet)
     await notify(env, { status: 'ACTION NEEDED · wallet Xclusive insuffisant · un client voulait réserver (NON payé) · rechargez au moins ' + (b2b / 100).toFixed(2) + ' AED (prix B2B)', product: dep.product, date: dep.date, time: dep.time, guests: String(adults + children), name, phone, client_email: email, b2b_aed: (b2b / 100).toFixed(2) });
