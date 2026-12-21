@@ -40,7 +40,7 @@
     'Children under 5 are not allowed on the speedboat.': 'Les enfants de moins de 5 ans ne sont pas acceptés sur le speedboat.',
     'Under 3: free, no ticket needed.': 'Moins de 3 ans : gratuit, sans billet.',
     'At least one adult is needed to book online.': 'Il faut au moins un adulte pour réserver en ligne.',
-    'Online booking needs at least one gent. For a ladies-only group, message us on WhatsApp.': 'La réservation en ligne demande au moins un homme. Pour un groupe uniquement féminin, écrivez-nous sur WhatsApp.',
+    'Adults (21+)': 'Adultes (21 ans et +)',
     'Redirecting to payment… ': 'Redirection vers le paiement… ', 'Pay securely ': 'Payer en toute sécurité ',
     'Something went wrong. Please try again or contact us on WhatsApp.': 'Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.',
     'Connection problem. Please try again.': 'Problème de connexion. Réessayez.',
@@ -58,12 +58,13 @@
   ERR.invalid_party = L('At least one adult is needed to book online.');
   // Catégories de passagers et âges par expérience (formulaire du portail agent Xclusive, relevé le 21/12/2026) :
   // la plupart adultes 12+ / enfants 3-11 (gratuit avant 3 ans), Stardom en journée enfants de moins de 12 ans,
-  // speedboat enfants 5-11 (pas avant 5 ans), soirée Aura et Stardom Nightfall (21 h) hommes / femmes 21+.
-  // [libellé 1re catégorie, libellé 2e catégorie, précision sous le choix, soirée hommes/femmes]
+  // speedboat enfants 5-11 (pas avant 5 ans), soirée Aura hommes / femmes 21+ (chacun sa case, groupe de femmes possible),
+  // Stardom Nightfall (21 h) : adultes 21+ uniquement, une seule case (tout le monde réservé en adulte chez Xclusive).
+  // [libellé 1re catégorie, libellé 2e catégorie (null = pas de 2e case), précision sous le choix]
   function guests(dep) {
     var s = dep.slug || '', c = dep.categories || {};
-    var night = s === 'yacht-party-dubai' || c.adults === 'Gents' || (s === 'super-yacht-experience-dubai-tour' && (/nightfall/i.test(dep.product || '') || dep.time >= '20:00'));
-    if (night) return [L('Gents (21+)'), L('Ladies (21+)'), L('21+ only: ID checked before boarding.'), 1];
+    if (s === 'yacht-party-dubai' || c.adults === 'Gents') return [L('Gents (21+)'), L('Ladies (21+)'), L('21+ only: ID checked before boarding.')];
+    if (s === 'super-yacht-experience-dubai-tour' && (/nightfall/i.test(dep.product || '') || dep.time >= '20:00')) return [L('Adults (21+)'), null, L('21+ only: ID checked before boarding.')];
     if (s === 'super-yacht-experience-dubai-tour') return [L('Adults (12+)'), L('Children (under 12)'), ''];
     if (s === 'sightseeing-tours-dubai') return [L('Adults (12+)'), L('Children (5-11)'), L('Children under 5 are not allowed on the speedboat.')];
     if (s) return [L('Adults (12+)'), L('Children (3-11)'), L('Under 3: free, no ticket needed.')];
@@ -275,9 +276,9 @@
       + (left ? ' · ' + (FR ? left + (left > 1 ? ' places restantes' : ' place restante') : left + (left > 1 ? ' spots left' : ' spot left')) : '');
     var g = guests(dep), age = modal.querySelector('[data-sx-age]');
     modal.querySelector('[data-sx-a]').textContent = g[0];
-    modal.querySelector('[data-sx-c]').textContent = g[1];
+    modal.querySelector('[data-sx-c]').textContent = g[1] || '';
+    form.children.closest('label').style.display = g[1] ? '' : 'none';
     if (age) { age.textContent = g[2]; age.hidden = !g[2]; }
-    ERR.invalid_party = g[3] ? L('Online booking needs at least one gent. For a ladies-only group, message us on WhatsApp.') : L('At least one adult is needed to book online.');
     form.adults.value = String(left && left < 2 ? left : 2); form.children.value = '0';
     capSeats();
     // comme le menu : la page derrière ne défile plus (classe sur <html>, nécessaire sur iPhone), seul le formulaire défile
