@@ -86,7 +86,7 @@ export default {
   "Dubai Marina's night-time yacht party: a live DJ, a BBQ and dancing under the skyline aboard a 90ft Gulf Craft, from 9 pm to 1 am. Guests must be 21 or over.": 'La soirée en yacht de Dubai Marina : DJ, barbecue et danse sous les gratte-ciel à bord d’un Gulf Craft de 90 pieds, de 21 h à 1 h. Réservée aux plus de 21 ans.',
   'Live DJ': 'DJ live',
   'BBQ on board': 'Barbecue à bord',
-  'Dance floor under the skyline': 'Piste de danse sous les gratte-ciel',
+  'Unlimited drinks, alcohol included': 'Boissons à volonté, alcool compris',
   '90ft Gulf Craft': 'Gulf Craft de 90 pieds',
   'Two hours from Dubai Harbour with a BBQ prepared on board and audio sightseeing commentary, passing the Burj Al Arab at sunset or under the night lights.': 'Deux heures au départ de Dubai Harbour, avec un barbecue préparé à bord et un audioguide, en passant devant le Burj Al Arab au coucher du soleil ou sous les lumières de la nuit.',
   'Burj Al Arab views': 'Vue sur le Burj Al Arab',
@@ -95,7 +95,7 @@ export default {
   'Air-conditioned lower deck': 'Pont inférieur climatisé',
   'Departures every hour': 'Départs toutes les heures',
   'Great for photos': 'Idéal pour les photos',
-  'A fast, fun 90-minute speedboat ride from Dubai Marina to Ain Dubai, Atlantis The Palm, the Royal Atlantis and the Burj Al Arab, with photo stops along the way. Children from 4 years old.': 'Une balade rapide et fun de 90 minutes en speedboat, de Dubai Marina à Ain Dubai, l’Atlantis The Palm, le Royal Atlantis et le Burj Al Arab, avec des arrêts photo. Enfants à partir de 4 ans.',
+  'A fast, fun 90-minute speedboat ride from Dubai Marina to Ain Dubai, Atlantis The Palm, the Royal Atlantis and the Burj Al Arab, with photo stops along the way. Children from 5 years old.': 'Une balade rapide et fun de 90 minutes en speedboat, de Dubai Marina à Ain Dubai, l’Atlantis The Palm, le Royal Atlantis et le Burj Al Arab, avec des arrêts photo. Enfants à partir de 5 ans.',
   'Atlantis and Royal Atlantis': 'Atlantis et Royal Atlantis',
   'Burj Al Arab': 'Burj Al Arab',
   'Photo stops': 'Arrêts photo',
@@ -169,7 +169,7 @@ export default {
   // ---- Petit-déjeuner en yacht
   'A calm, bright way to start the day. Breakfast is served on board as you cruise past Dubai Marina, Ain Dubai, Palm Jumeirah and the Burj Al Arab in the soft morning light, with an audio guide along the way. Ideal for families and for photos without the midday heat.': 'Une façon calme et lumineuse de commencer la journée. Le petit-déjeuner est servi à bord pendant que vous naviguez devant Dubai Marina, Ain Dubai, Palm Jumeirah et le Burj Al Arab dans la douce lumière du matin, avec un audioguide. Idéal en famille et pour les photos, sans la chaleur de midi.',
   'Breakfast, coffee and soft drinks included': 'Petit-déjeuner, café et boissons sans alcool inclus',
-  'Children welcome. Children under 3 travel free (please tell us when you book).': 'Enfants bienvenus. Gratuit pour les moins de 3 ans (précisez-le à la réservation).',
+  'Children welcome: adult price from 12 years old, child price from 3 to 11, free under 3 (please tell us when you book).': 'Enfants bienvenus : tarif adulte dès 12 ans, tarif enfant de 3 à 11 ans, gratuit pour les moins de 3 ans (précisez-le à la réservation).',
   'Please arrive 25 minutes before departure: the yacht leaves on time.': 'Merci d’arriver 25 minutes avant le départ : le yacht part à l’heure.',
 
   // ---- Croisière coucher de soleil et dîner
@@ -193,7 +193,7 @@ export default {
 
   // ---- Speedboat
   "The fastest way to see Dubai's icons: a 90-minute speedboat ride from Dubai Marina past Ain Dubai, Palm Jumeirah, Atlantis The Palm, the Royal Atlantis and the Burj Al Arab, with stops for photos. In normal conditions everyone stays dry; on windier days, expect a few splashes.": 'Le moyen le plus rapide de voir les icônes de Dubaï : 90 minutes en speedboat au départ de Dubai Marina, devant Ain Dubai, Palm Jumeirah, l’Atlantis The Palm, le Royal Atlantis et le Burj Al Arab, avec des arrêts photo. Par temps normal, tout le monde reste au sec ; les jours de vent, prévoyez quelques éclaboussures.',
-  'Children from 4 years old': 'Enfants à partir de 4 ans',
+  'Children from 5 years old (child price from 5 to 11, adult price from 12); children under 5 are not allowed on the speedboat': 'Enfants à partir de 5 ans (tarif enfant de 5 à 11 ans, tarif adulte dès 12 ans) ; les moins de 5 ans ne sont pas acceptés sur le speedboat',
   'Not suitable during pregnancy or with back problems': 'Déconseillé aux femmes enceintes et en cas de problèmes de dos',
 
   // ---- Sunseeker et sushis
@@ -203,14 +203,15 @@ export default {
 
   // ---- Journée sur Stardom
   'Stardom is one of the largest yachts offering shared sailings in Dubai. Three decks give you plenty of room to move between the sun deck, the lounge areas and the bar, while the resident DJ sets the mood. The brunch sailing is the sunniest, the sundowner catches golden hour over Palm Jumeirah, and the nightfall sailing shows the skyline lit up.': 'Stardom est l’un des plus grands yachts proposant des sorties partagées à Dubaï. Ses trois ponts laissent tout l’espace pour passer du pont soleil aux salons et au bar, pendant que le DJ du bord donne le ton. Le départ brunch est le plus ensoleillé, le coucher de soleil profite de l’heure dorée sur Palm Jumeirah, et le départ nocturne dévoile les gratte-ciel illuminés.',
-  'Nightfall sailing (9 pm): guests 21+ only, ID checked before boarding. Children are welcome on the brunch (1 pm) and sundowner (5 pm) sailings.': 'Départ Nightfall (21 h) : réservé aux plus de 21 ans, pièce d’identité vérifiée avant l’embarquement. Les enfants sont les bienvenus aux départs brunch (13 h) et coucher de soleil (17 h).',
+  'Brunch (1 pm) and sundowner (5 pm) sailings: children welcome, child price under 12, adult price from 12.': 'Départs brunch (13 h) et coucher de soleil (17 h) : enfants bienvenus, tarif enfant avant 12 ans, tarif adulte dès 12 ans.',
+  'Nightfall sailing (9 pm): unlimited drinks, alcohol included. Guests 21+ only, ID checked before boarding.': 'Départ Nightfall (21 h) : boissons à volonté, alcool compris. Réservé aux 21 ans et plus, pièce d’identité vérifiée avant l’embarquement.',
   'Dress: smart casual, swimwear for the day sailings':'Tenue : chic décontracté, maillot de bain pour les départs en journée',
   'Food and drinks served on board; outside food and drinks are not allowed': 'Repas et boissons servis à bord ; nourriture et boissons extérieures non autorisées',
 
   // ---- Soirée en yacht
   'Four hours of party on the water: a resident DJ playing international hits (requests welcome), a freshly cooked BBQ with burgers and hot dogs, and the Dubai Marina and JBR skyline all around you. Around 25 to 45 guests on board, with a balanced crowd.': 'Quatre heures de fête sur l’eau : un DJ qui passe les hits internationaux (vos demandes sont les bienvenues), un barbecue préparé à bord avec burgers et hot-dogs, et les gratte-ciel de Dubai Marina et JBR tout autour de vous. Environ 25 à 45 passagers à bord, dans une ambiance équilibrée.',
   'Guests must be 21 or over: ID checked before boarding': 'Réservé aux plus de 21 ans : pièce d’identité vérifiée avant l’embarquement',
-  'BBQ and drinks included; outside food and drinks are not allowed': 'Barbecue et boissons inclus ; nourriture et boissons extérieures non autorisées',
+  'BBQ and unlimited drinks, alcohol included; outside food and drinks are not allowed': 'Barbecue et boissons à volonté, alcool compris ; nourriture et boissons extérieures non autorisées',
   'Dress: loose, comfortable clothing': 'Tenue : vêtements amples et confortables',
 
   // ---- Tour à Dubai Marina avec barbecue
@@ -218,4 +219,6 @@ export default {
   'Soft drinks and water included': 'Boissons sans alcool et eau incluses',
   'Dress: shorts, T-shirt and comfortable shoes': 'Tenue : short, t-shirt et chaussures confortables',
   "Dubai Marina yacht tour with BBQ in Dubai: 2 to 3 hours from Dubai Marina, from AED 170 per guest. Cruise past Dubai's landmarks, from Ain Dubai to Atlantis The Palm and the Burj Al Arab, with a guide and a BBQ prepared on board. Sailings from late morning to night; the afternoon and extended sunset": 'Tour en yacht à Dubai Marina avec barbecue, à Dubaï : 2 à 3 heures au départ de Dubai Marina, dès 170 AED par personne. Naviguez devant les sites emblématiques de Dubaï, d’Ain Dubai à l’Atlantis The Palm et au Burj Al Arab, avec un guide et un barbecue préparé à bord.',
+  'Children welcome: free under 3; from 3 years old, the full ticket price applies.': 'Enfants bienvenus : gratuit pour les moins de 3 ans ; dès 3 ans, le billet est au plein tarif.',
+  'Drinks on request: unlimited beers &amp; wines AED 80 per adult (21+), Moët &amp; Chandon AED 500 per booking. Message us on WhatsApp to add them.': 'Boissons sur demande : bières et vins à volonté 80 AED par adulte (21 ans et +), Moët &amp; Chandon 500 AED par réservation. Écrivez-nous sur WhatsApp pour les ajouter.',
 };

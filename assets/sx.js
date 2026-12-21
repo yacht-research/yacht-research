@@ -34,6 +34,13 @@
     'Calculating your price…': 'Calcul de votre prix…',
     'Our booking system is busy for a few seconds. Please try again.': 'Notre système de réservation est très demandé pendant quelques secondes. Merci de réessayer.',
     '(Dubai time)': '(heure de Dubaï)', 'at': 'à', 'Adults': 'Adultes', 'Children': 'Enfants',
+    'Gents (21+)': 'Hommes (21 ans et +)', 'Ladies (21+)': 'Femmes (21 ans et +)', 'Adults (12+)': 'Adultes (12 ans et +)',
+    'Children (under 12)': 'Enfants (moins de 12 ans)', 'Children (5-11)': 'Enfants (5 à 11 ans)', 'Children (3-11)': 'Enfants (3 à 11 ans)',
+    '21+ only: ID checked before boarding.': 'Réservé aux 21 ans et plus : pièce d’identité vérifiée avant l’embarquement.',
+    'Children under 5 are not allowed on the speedboat.': 'Les enfants de moins de 5 ans ne sont pas acceptés sur le speedboat.',
+    'Under 3: free, no ticket needed.': 'Moins de 3 ans : gratuit, sans billet.',
+    'At least one adult is needed to book online.': 'Il faut au moins un adulte pour réserver en ligne.',
+    'Online booking needs at least one gent. For a ladies-only group, message us on WhatsApp.': 'La réservation en ligne demande au moins un homme. Pour un groupe uniquement féminin, écrivez-nous sur WhatsApp.',
     'Redirecting to payment… ': 'Redirection vers le paiement… ', 'Pay securely ': 'Payer en toute sécurité ',
     'Something went wrong. Please try again or contact us on WhatsApp.': 'Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.',
     'Connection problem. Please try again.': 'Problème de connexion. Réessayez.',
@@ -48,6 +55,20 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ERR = { departure_unavailable: L('This departure is now full. Please choose another time.'), booking_unavailable: L('This departure is now full. Please choose another time.'), price_changed: L('The price has just changed. Please check the new total.'), invalid_phone: L('Please enter your phone number with the country code, e.g. +971 50 123 4567.'), invalid_email: L('Please enter a valid email address.'), invalid_name: L('Please enter your full name.'), invalid_guests: L('Choose between 1 and 20 guests.'), bookings_closed: L('Online booking is not open yet. Send us an enquiry instead.') };
   // Erreurs passagères (système de réservation très sollicité, coupure réseau) : jamais « prix indisponible »
+  ERR.invalid_party = L('At least one adult is needed to book online.');
+  // Catégories de passagers et âges par expérience (formulaire du portail agent Xclusive, relevé le 21/12/2026) :
+  // la plupart adultes 12+ / enfants 3-11 (gratuit avant 3 ans), Stardom en journée enfants de moins de 12 ans,
+  // speedboat enfants 5-11 (pas avant 5 ans), soirée Aura et Stardom Nightfall (21 h) hommes / femmes 21+.
+  // [libellé 1re catégorie, libellé 2e catégorie, précision sous le choix, soirée hommes/femmes]
+  function guests(dep) {
+    var s = dep.slug || '', c = dep.categories || {};
+    var night = s === 'yacht-party-dubai' || c.adults === 'Gents' || (s === 'super-yacht-experience-dubai-tour' && (/nightfall/i.test(dep.product || '') || dep.time >= '20:00'));
+    if (night) return [L('Gents (21+)'), L('Ladies (21+)'), L('21+ only: ID checked before boarding.'), 1];
+    if (s === 'super-yacht-experience-dubai-tour') return [L('Adults (12+)'), L('Children (under 12)'), ''];
+    if (s === 'sightseeing-tours-dubai') return [L('Adults (12+)'), L('Children (5-11)'), L('Children under 5 are not allowed on the speedboat.')];
+    if (s) return [L('Adults (12+)'), L('Children (3-11)'), L('Under 3: free, no ticket needed.')];
+    return [L(c.adults || 'Adults'), L(c.children || 'Children'), ''];
+  }
   var BUSY = { rate_limited: 1, temporarily_unavailable: 1, request_in_progress: 1, network_error: 1, http_500: 1, http_502: 1, http_503: 1, http_504: 1 };
   ['rate_limited', 'temporarily_unavailable', 'request_in_progress', 'network_error'].forEach(function (k) { ERR[k] = L('Our booking system is busy for a few seconds. Please try again.'); });
 
@@ -252,8 +273,11 @@
     modal.querySelector('[data-sx-when]').textContent = dep.date + ' ' + L('at') + ' ' + dep.time + ' ' + L('(Dubai time)')
       + (bt ? ' · ' + (FR ? 'À bord : ' : 'On board: ') + bt[1] : '')
       + (left ? ' · ' + (FR ? left + (left > 1 ? ' places restantes' : ' place restante') : left + (left > 1 ? ' spots left' : ' spot left')) : '');
-    modal.querySelector('[data-sx-a]').textContent = (dep.categories && dep.categories.adults) || L('Adults');
-    modal.querySelector('[data-sx-c]').textContent = (dep.categories && dep.categories.children) || L('Children');
+    var g = guests(dep), age = modal.querySelector('[data-sx-age]');
+    modal.querySelector('[data-sx-a]').textContent = g[0];
+    modal.querySelector('[data-sx-c]').textContent = g[1];
+    if (age) { age.textContent = g[2]; age.hidden = !g[2]; }
+    ERR.invalid_party = g[3] ? L('Online booking needs at least one gent. For a ladies-only group, message us on WhatsApp.') : L('At least one adult is needed to book online.');
     form.adults.value = String(left && left < 2 ? left : 2); form.children.value = '0';
     capSeats();
     // comme le menu : la page derrière ne défile plus (classe sur <html>, nécessaire sur iPhone), seul le formulaire défile
