@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = '87'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
+const V = '88'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
 const U = (id, w = 1800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 
 // Les premières photos de chaque page se chargent dès l'ouverture, au lieu d'attendre qu'on arrive dessus.
@@ -932,7 +932,7 @@ pages.push({
   <h2>2. Our role</h2>
   <p>Yacht Research acts as a booking agent and Yacht Broker. Shared experiences and charters are operated by our partner operators in Dubai, who are responsible for the yacht, its crew and safety on board. The captain may change the route, or shorten or cancel a cruise, for weather or safety reasons.</p>
   <h2>3. Shared experiences: prices</h2>
-  <p>Prices are per guest, in UAE dirhams (AED). The price that applies is the one shown for the chosen departure at the time of booking. A card processing fee of 3% is added to the total when paying by card, Apple Pay or Google Pay; there is no fee when paying by bank transfer. The full amount to pay is shown before payment. The card processing fee is not refunded when you cancel, but it is refunded if the sailing is cancelled by the operator or if your seats cannot be confirmed.</p>
+  <p>Prices are per guest, in UAE dirhams (AED). The price that applies is the one shown for the chosen departure at the time of booking. A card processing fee of 4.5% is added to the total when paying by card, Apple Pay or Google Pay; there is no fee when paying by bank transfer. The full amount to pay is shown before payment. The card processing fee is not refunded when you cancel, but it is refunded if the sailing is cancelled by the operator or if your seats cannot be confirmed.</p>
   <h2>4. Shared experiences: booking and payment</h2>
   <p>Online payments are handled by Ziina. We never receive your full card details. Your booking is confirmed once the payment is confirmed and the operator has confirmed your seats. Your e-ticket is sent to the email address entered when booking. If the seats can no longer be confirmed after payment, for example because the departure has just sold out, your payment is refunded in full.</p>
   <p>To pay by bank transfer, request our bank details from the booking window or on WhatsApp. Your seats are booked once the transfer is received.</p>

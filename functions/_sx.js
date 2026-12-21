@@ -9,7 +9,9 @@
 //   XCLUSIVE_WEBHOOK_SECRET secret de signature des webhooks Xclusive (facultatif)
 // Réglages (variables simples) :
 //   SX_MARKUP        marge MINIMALE sur le tarif B2B, défaut 0.15 (15 %)
-//   SX_DISCOUNT      remise sur le prix public Xclusive de l'horaire, frais de carte compris, défaut 0.10 (10 %)
+//   SX_DISCOUNT      remise sur le prix public Xclusive de l'horaire, défaut 0.10 (10 %), comptée sur prix affiché + 3 %
+//   SX_CARD_FEE_PCT  frais de paiement par carte ajoutés au prix affiché, défaut 4.5 (%) ; rien par virement
+//   SX_PRICE_FEE_PCT taux utilisé pour fixer le prix affiché sous le prix Xclusive, défaut 3 (ne pas changer)
 //   SX_BOOKINGS      "on" pour accepter les paiements ; sinon le bloc reste en consultation seule
 //   SX_PAYMENT       "ziina" (défaut si ZIINA_API_KEY existe) ou "stripe"
 //   ZIINA_TEST       mode test Ziina ACTIF PAR DÉFAUT : aucun débit, et aucune vraie réservation Xclusive
@@ -30,12 +32,14 @@ export function markup(env) {
   return isFinite(m) && m >= 0 && m < 2 ? m : 0.15;
 }
 
-// Prix public = tarif B2B + marge, arrondi à l'AED supérieur (montants en fils : 100 = 1 AED)
-export function cardFeeMinor(retailMinorAmount, env) {
-  const p = env.SX_CARD_FEE_PCT === undefined || env.SX_CARD_FEE_PCT === '' ? 3 : Number(env.SX_CARD_FEE_PCT);
-  return p > 0 && p < 10 ? Math.ceil((retailMinorAmount * p) / 100 / 100) * 100 : 0;
-}
-export function cardFeePct(env) { const p = env.SX_CARD_FEE_PCT === undefined || env.SX_CARD_FEE_PCT === '' ? 3 : Number(env.SX_CARD_FEE_PCT); return p > 0 && p < 10 ? p : 0; }
+// Frais de paiement par carte ajoutés au prix affiché (SX_CARD_FEE_PCT, défaut 4,5 % : Ziina prend 4,1 % + 1 AED + TVA
+// sur une carte étrangère, décision Mathis 21/12/2026). Le prix affiché (= prix par virement) ne dépend PAS de ce taux :
+// il reste calculé avec SX_PRICE_FEE_PCT (défaut 3, l'ancien taux), pour qu'un changement de frais ne bouge aucun prix.
+function pct(v, dflt) { const p = v === undefined || v === '' ? dflt : Number(v); return p > 0 && p < 10 ? p : 0; }
+export function cardFeePct(env) { return pct(env.SX_CARD_FEE_PCT, 4.5); }
+export function priceFeePct(env) { return pct(env.SX_PRICE_FEE_PCT, 3); }
+function feeMinor(amountMinor, p) { return p > 0 ? Math.ceil((amountMinor * p) / 100 / 100) * 100 : 0; }
+export function cardFeeMinor(retailMinorAmount, env) { return feeMinor(retailMinorAmount, cardFeePct(env)); }
 
 export function retailMinor(b2bMinor, env) {
   return Math.ceil((b2bMinor * (1 + markup(env))) / 100) * 100;
@@ -93,8 +97,10 @@ export function sellMinor(env, b2bMinor, pubMinor, slug) {
     retail = Math.max(Math.floor((pubMinor * SLUG_RETAIL[slug]) / 100) * 100, floor);
   } else if (pubMinor > 0) {
     const target = Math.floor((pubMinor * (1 - discount(env))) / 100) * 100;
-    let r = Math.floor(target / (1 + cardFeePct(env) / 100) / 100) * 100;
-    while (r > floor && r + cardFeeMinor(r, env) > target) r -= 100;
+    // prix affiché fixé avec l'ancien taux (priceFeePct) : changer les frais de carte ne change pas le prix
+    const pp = priceFeePct(env);
+    let r = Math.floor(target / (1 + pp / 100) / 100) * 100;
+    while (r > floor && r + feeMinor(r, pp) > target) r -= 100;
     retail = Math.max(r, floor);
   }
   return { retail, fee: cardFeeMinor(retail, env) };
