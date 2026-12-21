@@ -136,7 +136,18 @@ export async function b2bPrices(env, ctx, deps, max) {
   return d => { const p = prices[d.product_id + '|' + d.time]; return p ? p.m : null; };
 }
 
-export async function xc(env, path, { method = 'GET', body, idem } = {}) {
+// retries : nombre de nouvelles tentatives quand Xclusive répond « trop de demandes » (rate_limited / 429),
+// après une pause (Retry-After, plafonné à 3 s). Pour les demandes d'un client qui attend (devis, paiement).
+export async function xc(env, path, opts = {}) {
+  let r = await xcOnce(env, path, opts);
+  for (let i = 0; i < (opts.retries || 0) && !r.ok && (r.code === 'rate_limited' || r.status === 429); i++) {
+    const s = Number(r.retryAfter);
+    await new Promise(ok => setTimeout(ok, Math.min(isFinite(s) && s > 0 ? s * 1000 : 1500 * (i + 1), 3000)));
+    r = await xcOnce(env, path, opts);
+  }
+  return r;
+}
+async function xcOnce(env, path, { method = 'GET', body, idem } = {}) {
   if (!env.XCLUSIVE_API_KEY) return { ok: false, status: 503, code: 'not_configured' };
   const headers = { Authorization: 'Bearer ' + env.XCLUSIVE_API_KEY, Accept: 'application/json' };
   if (body) headers['Content-Type'] = 'application/json';
