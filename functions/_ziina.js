@@ -10,6 +10,13 @@ import { xc, ziina, ziinaTest, openToken, stableUuid, notify } from './_sx.js';
 const DONE = 'https://sx-cache.yachtresearchgroup.com/ziina-done/';
 const RETRY = new Set(['network_error', 'rate_limited', 'request_in_progress', 'temporarily_unavailable', 'http_500', 'http_502', 'http_503', 'http_504', 'not_configured']);
 
+// Paiements dont la réservation a été faite À LA MAIN dans le portail Xclusive (wallet vide, recharge impossible…).
+// Le site ne les réserve plus jamais lui-même et ne les rembourse pas : sinon, une fois le wallet rechargé, le client
+// qui rouvre sa page de confirmation déclencherait une deuxième réservation. Ajouter ici l'identifiant Ziina APRÈS avoir réservé.
+const BOOKED_BY_HAND = new Set([
+  '303254b3-0a09-4862-b914-5c22fb8fa833' // Yacht Party du 24/12/2026 à 21:00, 2 personnes
+]);
+
 const aed = m => (Number(m || 0) / 100).toFixed(2);
 
 // Lit le paiement chez Ziina et, s'il est payé, réserve. Renvoie { state, meta, test }
@@ -38,6 +45,8 @@ export async function confirmZiina(env, piId, token) {
     await notify(env, { status: 'ACTION NEEDED · montant Ziina inattendu, rien réservé', ...summary(meta, piId, test, pi, env) });
     return remember(cache, memo, { state: 'failed', meta, test });
   }
+
+  if (BOOKED_BY_HAND.has(String(piId).toLowerCase())) return { state: 'paid_booked', meta, test };
 
   const sum = summary(meta, piId, test, pi, env);
   const booking = { departure_id: meta.dep, adults: meta.a, children: meta.c, featured: false, name: meta.n, phone: meta.p, email: env.SX_GUEST_EMAIL || meta.e, expected_total_minor: meta.b2b };
