@@ -247,6 +247,25 @@ export async function notify(env, fields) {
   } catch (e) {}
 }
 
+// Clé des boutons du mail d'alerte (/api/sx/booking-action) : propre à chaque paiement, impossible à deviner
+export async function actionKey(env, piId) {
+  return (await hmacHex((env.SX_TOKEN_SECRET || env.ZIINA_API_KEY || '') + '|sx-action-v1', String(piId))).slice(0, 40);
+}
+
+// Que sait la feuille « Shared Experience Booking » de ce paiement ? (doGet de l'Apps Script des formulaires)
+//   { booked: ''|'row'|'ref', closed, maybe: n° Xclusive ou '', number, alerted, asked } ; null si la feuille ne répond pas
+export async function sheetCheck(env, piId, meta) {
+  const u = (env.SX_NOTIFY_URL || DEFAULT_NOTIFY) + '?' + new URLSearchParams({ sx: 'check', pi: piId, dep: meta.dep, b2b: (Number(meta.b2b) / 100).toFixed(2) });
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(9000) });
+      const d = await r.json();
+      if (d && d.sx === 'check') return d;
+    } catch (e) {}
+  }
+  return null;
+}
+
 export function cleanPhone(p) {
   let s = String(p || '').replace(/[^\d+]/g, '');
   if (s.startsWith('00')) s = '+' + s.slice(2);

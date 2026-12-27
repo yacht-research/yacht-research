@@ -50,7 +50,7 @@ export async function onRequestPost({ env, request }) {
   const fr = b.lang === 'fr';
 
   if (payProvider(env) === 'ziina') {
-    const token = await sealToken(env, { dep: departure_id, a: adults, c: children, b2b, retail, fee, n: name, p: phone, e: email, pr: dep.product.slice(0, 120), d: dep.date, t: dep.time, l: fr ? 'fr' : 'en' });
+    const token = await sealToken(env, { dep: departure_id, a: adults, c: children, b2b, retail, fee, n: name, p: phone, e: email, pr: dep.product.slice(0, 120), d: dep.date, t: dep.time, l: fr ? 'fr' : 'en', ts: Date.now() });
     const back = origin + (fr ? '/fr' : '') + '/shared-experiences';
     const when = dep.date + ' ' + dep.time + ' · ' + guests + (fr ? ' pers.' : guests > 1 ? ' guests' : ' guest');
     // Ziina refuse certains libellés : on retente avec un libellé plus court, puis minimal, plutôt que de bloquer le paiement
