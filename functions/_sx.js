@@ -258,7 +258,7 @@ export async function sheetCheck(env, piId, meta) {
   const u = (env.SX_NOTIFY_URL || DEFAULT_NOTIFY) + '?' + new URLSearchParams({ sx: 'check', pi: piId, dep: meta.dep, b2b: (Number(meta.b2b) / 100).toFixed(2) });
   for (let i = 0; i < 2; i++) {
     try {
-      const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(9000) });
+      const r = await fetch(u, { redirect: 'follow', signal: AbortSignal.timeout(14000) });
       const d = await r.json();
       if (d && d.sx === 'check') return d;
     } catch (e) {}

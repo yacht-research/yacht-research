@@ -200,7 +200,8 @@ function sxCheck_(v, p) {
   for (var i = 1; i < v.length; i++) {
     var st = col(v[i], 'status'), n = (st.match(/#(\d+)/) || [])[1] || '';
     if (st.indexOf('Xclusive update') === 0) {
-      if (n) updates[n] = { i: updates[n] ? updates[n].i : i, ok: /confirmed/i.test(st), dep: col(v[i], 'departure_id').replace(/\D/g, ''), ref: col(v[i], 'xc_reference').toLowerCase(), total: num(col(v[i], 'xc_total_aed')) };
+      // Xclusive peut déplacer une réservation vers un autre départ : on garde tous les départs vus
+      if (n) updates[n] = { i: updates[n] ? updates[n].i : i, ok: !/cancel|reject|expir|void/i.test(st), deps: (updates[n] ? updates[n].deps : []).concat(col(v[i], 'departure_id').replace(/\D/g, '')), ref: col(v[i], 'xc_reference').toLowerCase(), total: num(col(v[i], 'xc_total_aed')) };
       continue;
     }
     if (st.indexOf('CONFIRMED') === 0 && n) own[n] = true;
@@ -214,7 +215,7 @@ function sxCheck_(v, p) {
   Object.keys(updates).forEach(function (n) {
     var u = updates[n], ref = (u.ref.match(/ziina-([0-9a-z_-]{8,})/) || [])[1];
     if (ref) { if (pi.indexOf(ref) === 0) { out.booked = 'ref'; out.number = n; } return; }
-    if (!own[n] && u.ok && first > 0 && u.i > first && u.dep === String(p.dep) && (!u.total || Math.abs(u.total - num(p.b2b)) < 0.01)) out.maybe = n;
+    if (!own[n] && u.ok && first > 0 && u.i > first && u.deps.indexOf(String(p.dep)) > -1 && (!u.total || Math.abs(u.total - num(p.b2b)) < 0.01)) out.maybe = n;
   });
   return out;
 }
