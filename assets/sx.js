@@ -151,7 +151,7 @@
       if (el.dataset.def == null) el.dataset.def = el.innerHTML;
       // bateau inconnu pour cet horaire (départ absent du flux public, ou nouveau code) : on n'affirme rien
       var lead = FR ? 'À bord à ' + esc(d.time) + ' : ' : 'On board at ' + esc(d.time) + ': ';
-      el.innerHTML = b ? lead + '<a href="' + U('/yacht/' + b[0]) + '" class="notranslate" translate="no">' + esc(b[1]) + '</a>'
+      el.innerHTML = b ? lead + '<a href="' + U('/yacht/' + b[0]) + '" class="notranslate" translate="no">' + esc(b[1]) + '</a>' + (el.dataset.varies ? (FR ? ' (le yacht varie selon l’horaire)' : ' (the yacht varies with the departure time)') : '')
         : lead + (FR ? 'yacht précisé dans votre confirmation' : 'yacht named in your booking confirmation');
     });
   }
@@ -238,18 +238,18 @@
     attempt = attempt || 0;
     var seq = attempt ? qSeq : ++qSeq;
     var tot = modal.querySelector('[data-sx-total]'); tot.textContent = '…';
-    if (!attempt) err.textContent = '';
+    if (!attempt) { err.classList.remove('wait'); err.textContent = ''; }
     qTimer = setTimeout(function () {
       var a = +form.adults.value, c = +form.children.value;
       if (a + c < 1) { tot.textContent = '—'; return; }
       // Erreur passagère : on retente sans rien afficher d'alarmant (jusqu'à 5 fois, toutes les 3 s)
       var retry = function () {
         if (seq !== qSeq) return;
-        if (attempt < 5) { err.textContent = L('Calculating your price…'); quote(attempt + 1); }
-        else { tot.textContent = '—'; err.textContent = L('Our booking system is busy for a few seconds. Please try again.'); }
+        if (attempt < 5) { err.classList.add('wait'); err.textContent = L('Calculating your price…'); quote(attempt + 1); }
+        else { tot.textContent = '—'; err.classList.remove('wait'); err.textContent = L('Our booking system is busy for a few seconds. Please try again.'); }
       };
       fetch('/api/sx/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ departure_id: state.dep.id, adults: a, children: c }) })
-        .then(function (r) { return r.json(); }).then(function (q) { if (seq !== qSeq) return; if (q.error && BUSY[q.error]) return retry(); state.pay = q.total_aed ? aed(q.pay_aed || q.total_aed) : '—'; tot.innerHTML = q.total_aed ? was(q.was_aed) + state.pay : '—'; var fe = modal.querySelector('[data-sx-fee]'); if (fe) fe.textContent = q.card_fee_aed ? (FR ? 'Dont ' + aed(q.card_fee_aed) + ' de frais de paiement par carte (' + String(q.card_fee_pct).replace('.', ',') + ' %). Aucun frais par virement.' : 'Includes ' + aed(q.card_fee_aed) + ' card processing fee (' + q.card_fee_pct + '%). No fee by bank transfer.') : ''; err.textContent = q.error ? (ERR[q.error] || L('Price unavailable for this selection.')) : ''; }).catch(retry);
+        .then(function (r) { return r.json(); }).then(function (q) { if (seq !== qSeq) return; if (q.error && BUSY[q.error]) return retry(); err.classList.remove('wait'); state.pay = q.total_aed ? aed(q.pay_aed || q.total_aed) : '—'; tot.innerHTML = q.total_aed ? was(q.was_aed) + state.pay : '—'; var fe = modal.querySelector('[data-sx-fee]'); if (fe) fe.textContent = q.card_fee_aed ? (FR ? 'Dont ' + aed(q.card_fee_aed) + ' de frais de paiement par carte (' + String(q.card_fee_pct).replace('.', ',') + ' %). Aucun frais par virement.' : 'Includes ' + aed(q.card_fee_aed) + ' card processing fee (' + q.card_fee_pct + '%). No fee by bank transfer.') : ''; err.textContent = q.error ? (ERR[q.error] || L('Price unavailable for this selection.')) : ''; }).catch(retry);
     }, attempt ? 3000 : 250);
   }
 
@@ -267,7 +267,7 @@
   }
 
   function open(dep, title) {
-    state.dep = dep; err.textContent = ''; err.classList.remove('ok'); addonsBox(dep);
+    state.dep = dep; err.textContent = ''; err.classList.remove('ok', 'wait'); addonsBox(dep);
     modal.querySelector('[data-sx-title]').textContent = title || dep.product;
     var left = dep.seats > 0 ? dep.seats : 0;
     var bt = boatOf(dep);
@@ -304,7 +304,7 @@
   });
 
   form.onsubmit = function (e) {
-    e.preventDefault(); err.textContent = ''; err.classList.remove('ok');
+    e.preventDefault(); err.textContent = ''; err.classList.remove('ok', 'wait');
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.firstChild.textContent = L('Redirecting to payment… ');
     fetch('/api/sx/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       departure_id: state.dep.id, date: state.dep.date, adults: +form.adults.value, children: +form.children.value,
@@ -328,7 +328,7 @@
   // Virement bancaire : demande envoyée à Yacht Research, qui répond avec les coordonnées bancaires et confirme la place à réception
   var bank = modal.querySelector('[data-sx-bank]');
   if (bank) bank.onclick = function () {
-    err.textContent = '';
+    err.textContent = ''; err.classList.remove('wait');
     if (form.name.value.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.value.trim()) || form.phone.value.trim().length < 6) { err.textContent = L('Please fill in your name, email and phone first.'); return; }
     var a = +form.adults.value, c = +form.children.value;
     var p = new URLSearchParams({ form_name: 'Bank Transfer Request', name: form.name.value.trim(), email: form.email.value.trim(), phone: form.phone.value.trim(),

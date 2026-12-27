@@ -181,6 +181,45 @@ function doPost(e) {
   }
 }
 
+// ─── VERROU ANTI-DOUBLON DES SORTIES PARTAGÉES ───────────────
+// Le site demande ici ce que la feuille « Shared Experience Booking » sait d'un paiement, avant de réserver chez Xclusive.
+function doGet(e) {
+  var p = (e && e.parameter) || {}, out = { status: 'ok' };
+  if (p.sx === 'check' && /^[A-Za-z0-9_-]{6,80}$/.test(p.pi || '')) {
+    var ss = SpreadsheetApp.open(DriveApp.getFilesByName(SHEET_NAME).next());
+    out = sxCheck_(ss.getSheetByName('Shared Experience Booking').getDataRange().getDisplayValues(), p);
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function sxCheck_(v, p) {
+  var h = v[0].map(function (x) { return String(x).trim().toLowerCase().replace(/ /g, '_'); });
+  var col = function (r, k) { var i = h.indexOf(k); return i < 0 ? '' : String(r[i] || '').trim(); };
+  var num = function (x) { x = String(x).replace(/[^\d.,]/g, ''); x = x.indexOf('.') > -1 ? x.replace(/,/g, '') : x.replace(',', '.'); return x ? Number(x) : 0; };
+  var pi = p.pi.toLowerCase(), first = -1, updates = {}, own = {};
+  var out = { sx: 'check', booked: '', closed: '', maybe: '', number: '', alerted: false, asked: false };
+  for (var i = 1; i < v.length; i++) {
+    var st = col(v[i], 'status'), n = (st.match(/#(\d+)/) || [])[1] || '';
+    if (st.indexOf('Xclusive update') === 0) {
+      // Xclusive peut déplacer une réservation vers un autre départ : on garde tous les départs vus
+      if (n) updates[n] = { i: updates[n] ? updates[n].i : i, ok: !/cancel|reject|expir|void/i.test(st), deps: (updates[n] ? updates[n].deps : []).concat(col(v[i], 'departure_id').replace(/\D/g, '')), ref: col(v[i], 'xc_reference').toLowerCase(), total: num(col(v[i], 'xc_total_aed')) };
+      continue;
+    }
+    if (st.indexOf('CONFIRMED') === 0 && n) own[n] = true;
+    if ((col(v[i], 'payment') || col(v[i], 'stripe_session')).replace(/^Ziina\s+/i, '').toLowerCase() !== pi) continue;
+    if (st.indexOf('CONFIRMED') === 0) { out.booked = 'row'; out.number = n; }
+    else if (st.indexOf('NOT BOOKED') === 0) out.closed = /automatiquement/.test(st) ? 'refunded' : 'manual';
+    else if (st.indexOf('ACTION NEEDED · wallet') === 0) { out.alerted = true; if (first < 0) first = i; }
+    else if (st.indexOf('ACTION NEEDED · déjà') === 0) out.asked = true;
+  }
+  if (out.booked) return out;
+  Object.keys(updates).forEach(function (n) {
+    var u = updates[n], ref = (u.ref.match(/ziina-([0-9a-z_-]{8,})/) || [])[1];
+    if (ref) { if (pi.indexOf(ref) === 0) { out.booked = 'ref'; out.number = n; } return; }
+    if (!own[n] && u.ok && first > 0 && u.i > first && u.deps.indexOf(String(p.dep)) > -1 && (!u.total || Math.abs(u.total - num(p.b2b)) < 0.01)) out.maybe = n;
+  });
+  return out;
+}
+
 // ─── EMAIL CONFIRMATION VISITEUR ────────────────────────────
 function sendConfirmationEmail(formName, data) {
   var firstName = (data.name || 'there').split(' ')[0];
@@ -318,7 +357,7 @@ function saveToSheet(formName, data) {
   // Une info reçue qui n'a pas encore de colonne en ajoute une à la fin
   var known = headers.map(norm);
   Object.keys(data).forEach(function (k) {
-    if (['form_name', 'submitted_at', 'website'].indexOf(k) > -1 || !String(data[k] || '').trim()) return;
+    if (['form_name', 'submitted_at', 'website', 'url_book', 'url_hand'].indexOf(k) > -1 || !String(data[k] || '').trim()) return;
     if (k === 'name' && formName === 'Newsletter') return; // déjà dans firstname / lastname
     if (known.indexOf(norm(k)) < 0) {
       headers.push(k); known.push(norm(k));
@@ -343,6 +382,20 @@ function saveToSheet(formName, data) {
   }
 }
 
+// Boutons du mail « wallet insuffisant » (liens préparés par le site, propres à chaque paiement)
+function bookingButtons_(data) {
+  var ok = function (u) { return /^https:\/\/yachtresearchgroup\.com\/api\/sx\/booking-action\?/.test(u || ''); };
+  if (!ok(data.url_book) || !ok(data.url_hand)) return '';
+  var ref = 'ziina-' + String(data.payment || '').replace(/^Ziina\s+/i, '').slice(0, 8);
+  var b = function (u, t, s) { return '<a href="' + esc(u) + '" style="display:block;margin:0 0 12px;padding:15px 18px;border-radius:999px;font-size:15px;font-weight:700;text-decoration:none;text-align:center;border:1px solid #c9a84c;' + s + '">' + t + '</a>'; };
+  return '<div style="padding:24px;background:#fff;">'
+    + '<p style="margin:0 0 14px;font-size:14px;color:#333;"><strong>1) Wallet rechargé ?</strong> Réservez tout de suite pour ' + esc(data.name) + ' :</p>'
+    + b(data.url_book, 'Réserver maintenant', 'background:#c9a84c;color:#0a0f1e;')
+    + '<p style="margin:18px 0 14px;font-size:14px;color:#333;"><strong>2) Déjà réservé vous-même dans le portail ?</strong> Prévenez le site avant de recharger :</p>'
+    + b(data.url_hand, 'Déjà réservé à la main', 'background:#fff;color:#0a0f1e;')
+    + '<p style="margin:6px 0 0;font-size:12px;color:#777;">Si vous réservez à la main, mettez <strong>' + esc(ref) + '</strong> dans « Internal Reference » : le site le reconnaît tout seul.</p></div>';
+}
+
 // ─── EMAIL ADMIN ─────────────────────────────────────────────
 function sendAdminEmail(formName, data) {
   var emojis = {'Contact Enquiry':'📬','Yacht Enquiry':'⛵','Partnership Inquiry':'🤝','Recruitment Application':'💼','Newsletter':'📩','Bank Transfer Request':'🏦','Shared Experience Enquiry':'🛥️','Shared Experience Booking':'🎟️'};
@@ -351,8 +404,8 @@ function sendAdminEmail(formName, data) {
   var keys = Object.keys(data);
   for (var i = 0; i < keys.length; i++) {
     var key = keys[i];
-    if (key === 'form_name' || key === 'submitted_at' || key === 'website') continue;
-    rows += '<tr><td style="padding:10px 16px;font-weight:600;color:#c9a84c;background:#0a0f1e;font-size:13px;border-bottom:1px solid #1a2540;">' + key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g,' ') + '</td><td style="padding:10px 16px;color:#333;background:#fff;font-size:13px;border-bottom:1px solid #eee;">' + (data[key] || '—') + '</td></tr>';
+    if (['form_name', 'submitted_at', 'website', 'url_book', 'url_hand'].indexOf(key) > -1) continue;
+    rows += '<tr><td style="padding:10px 16px;font-weight:600;color:#c9a84c;background:#0a0f1e;font-size:13px;border-bottom:1px solid #1a2540;">' + key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g,' ') + '</td><td style="padding:10px 16px;color:#333;background:#fff;font-size:13px;border-bottom:1px solid #eee;">' + (esc(data[key]) || '—') + '</td></tr>';
   }
   var html = '<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #ddd;">'
     + '<div style="background:#0a0f1e;padding:30px 24px;text-align:center;">'
@@ -360,6 +413,7 @@ function sendAdminEmail(formName, data) {
     + '<h1 style="color:#fff;font-size:22px;margin:0;font-weight:300;">' + tag + ' ' + formName + '</h1>'
     + '<p style="color:rgba(255,255,255,0.4);font-size:11px;margin:10px 0 0;">' + new Date().toLocaleString('fr-FR') + '</p>'
     + '</div>'
+    + (formName === 'Shared Experience Booking' ? bookingButtons_(data) : '')
     + '<table style="width:100%;border-collapse:collapse;">' + rows + '</table>'
     + '<div style="background:#f5f5f5;padding:16px 24px;text-align:center;"><p style="color:#999;font-size:11px;margin:0;">Soumis via yachtresearchgroup.com</p></div>'
     + '</div>';

@@ -54,7 +54,7 @@ export async function render({ env, request }, pageLang) {
       v.kind = r.state === 'paid_booked' || r.state === 'paid_test' ? 'paid' : r.state === 'retry' ? 'paid_processing'
         : r.state === 'pending' ? 'pending' : r.state === 'refunded' ? 'refund' : r.state === 'refund_failed' ? 'paid_processing' : 'fail';
       v.booked = r.state === 'paid_booked';
-      v.manual = r.state === 'retry' && r.code === 'payment_required';
+      v.manual = r.state === 'retry' && ['payment_required', 'maybe_by_hand'].includes(r.code);
     }
   } else {
     const id = q.get('session_id') || '';
