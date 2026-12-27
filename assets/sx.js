@@ -151,7 +151,7 @@
       if (el.dataset.def == null) el.dataset.def = el.innerHTML;
       // bateau inconnu pour cet horaire (départ absent du flux public, ou nouveau code) : on n'affirme rien
       var lead = FR ? 'À bord à ' + esc(d.time) + ' : ' : 'On board at ' + esc(d.time) + ': ';
-      el.innerHTML = b ? lead + '<a href="' + U('/yacht/' + b[0]) + '" class="notranslate" translate="no">' + esc(b[1]) + '</a>'
+      el.innerHTML = b ? lead + '<a href="' + U('/yacht/' + b[0]) + '" class="notranslate" translate="no">' + esc(b[1]) + '</a>' + (el.dataset.varies ? (FR ? ' (le yacht varie selon l’horaire)' : ' (the yacht varies with the departure time)') : '')
         : lead + (FR ? 'yacht précisé dans votre confirmation' : 'yacht named in your booking confirmation');
     });
   }

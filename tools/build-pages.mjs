@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const V = '92'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
+const V = '93'; // à incrémenter quand yr.css / yr.js changent (cache navigateur)
 const U = (id, w = 1800) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
 
 // Les premières photos de chaque page se chargent dès l'ouverture, au lieu d'attendre qu'on arrive dessus.
@@ -192,7 +192,7 @@ const onBoard = (ys, cls, more) => { // more : d'autres yachts de la flotte peuv
   const links = ys.map(([s, n]) => `<a href="/yacht/${s}" class="notranslate" translate="no">${n}</a>`);
   const en = more ? `On board: ${links.join(', ')} or another yacht of the fleet, depending on the departure time` : `On board: ${links.join(' or ')}${ys.length > 1 ? ', depending on the departure time' : ''}`;
   const fr = more ? `À bord : ${links.join(', ')} ou un autre yacht de la flotte, selon l’horaire choisi` : `À bord : ${links.join(' ou ')}${ys.length > 1 ? ', selon l’horaire choisi' : ''}`;
-  return `<p class="${cls}" data-onboard data-fr="${xesc(fr)}">${en}</p>`;
+  return `<p class="${cls}" data-onboard${more ? ' data-varies="1"' : ''} data-fr="${xesc(fr)}">${en}</p>`;
 };
 const xpCard = (x, detail) => {
   const ys = x.yachts.map(s => [s, yachtName(s)]).filter(([, n]) => n);
