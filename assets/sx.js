@@ -143,14 +143,25 @@
     X40: ['x40-65ft-aicon-dubai', 'X40'], X41: ['x41-75ft-lux-dubai', 'X41'], X42: ['x42-92ft-amsca-dubai', 'X42'], X43: ['x43-80ft-amsca-dubai', 'X43'],
     A1: ['stardom-140ft-tri-deck-dubai', 'Stardom'], A2: ['behike-141ft-tri-deck-dubai', 'Behike'], A4: ['encore-sunseeker-131ft-dubai', 'Encore'] };
   var boatOf = function (d) { return d && BOATS[d.boat] || null; };
+  // Durée d'un départ, en minutes : écrite dans le nom Xclusive (« 3 hours Extended Sunset… »), sinon celle de la fiche si elle est unique. 0 = inconnue, rien n'est affiché
+  function durMin(d, card) {
+    var m = /(\d+)[ -]?hours?\b/i.exec(d && d.product || '');
+    if (m) return m[1] * 60;
+    m = /^(\d+) h(?:ours?)?(?: (\d+))?$/.exec(card && card.dataset.dur || '');
+    return m ? m[1] * 60 + (+m[2] || 0) : 0;
+  }
+  function durText(min) {
+    var h = Math.floor(min / 60), r = min % 60;
+    return r ? h + ' h ' + r : h + (FR ? (h > 1 ? ' heures' : ' heure') : (h > 1 ? ' hours' : ' hour'));
+  }
   // Met à jour « On board » (carte, et sur la fiche d'une expérience le texte du haut) avec le bateau de l'horaire choisi
   function onBoard(card, d) {
     var els = card.classList.contains('xp-solo') ? document.querySelectorAll('[data-onboard]') : card.querySelectorAll('[data-onboard]');
-    var b = boatOf(d);
+    var b = boatOf(d), min = durMin(d, card), f = min ? (FR ? ' pour ' : ' for ') + durText(min) : '';
     [].forEach.call(els, function (el) {
       if (el.dataset.def == null) el.dataset.def = el.innerHTML;
       // bateau inconnu pour cet horaire (départ absent du flux public, ou nouveau code) : on n'affirme rien
-      var lead = FR ? 'À bord à ' + esc(d.time) + ' : ' : 'On board at ' + esc(d.time) + ': ';
+      var lead = FR ? 'À bord à ' + esc(d.time) + f + ' : ' : 'On board at ' + esc(d.time) + f + ': ';
       el.innerHTML = b ? lead + '<a href="' + U('/yacht/' + b[0]) + '" class="notranslate" translate="no">' + esc(b[1]) + '</a>' + (el.dataset.varies ? (FR ? ' (le yacht varie selon l’horaire)' : ' (the yacht varies with the departure time)') : '')
         : lead + (FR ? 'yacht précisé dans votre confirmation' : 'yacht named in your booking confirmation');
     });
@@ -168,11 +179,13 @@
     deps.forEach(function (d) { if (d.from_aed && (!best || d.from_aed < best.v)) best = { v: d.from_aed, w: d.was_aed }; });
     if (!best && card.dataset.from) best = { v: +card.dataset.from, w: +card.dataset.was || 0 }; // prix indicatif si le devis du jour n'est pas encore arrivé
     price.innerHTML = best ? was(best.w) + '<small>' + L('From') + '</small> ' + aed(best.v) + ' <small>' + L('per guest') + '</small>' : '<small>' + L('Price on request') + '</small>';
+    // durées différentes selon l'horaire (2 h ou 3 h) : on l'écrit aussi sous chaque heure
+    var durs = deps.map(function (d) { return durMin(d, card); }), mixed = durs.some(function (x) { return x !== durs[0]; });
     slots.innerHTML = deps.map(function (d, i) {
       // places restantes exactes quand il en reste peu, sinon « dernières places » si le portail l'indique
       var low = d.seats > 0 || d.availability === 'Low availability';
       var tag = d.seats > 0 ? (FR ? d.seats + (d.seats > 1 ? ' places' : ' place') : d.seats + (d.seats > 1 ? ' spots left' : ' spot left')) : low ? L('Few left') : '';
-      return '<button type="button" class="xp-slot' + (low ? ' low' : '') + '" data-i="' + i + '" title="' + (low ? L('Few places left') : L('Available')) + '">' + esc(d.time) + (tag ? '<small>' + tag + '</small>' : '') + '</button>';
+      return '<button type="button" class="xp-slot' + (low ? ' low' : '') + '" data-i="' + i + '" title="' + (low ? L('Few places left') : L('Available')) + '">' + esc(d.time) + (mixed && durs[i] ? '<small class="du">' + durText(durs[i]) + '</small>' : '') + (tag ? '<small>' + tag + '</small>' : '') + '</button>';
     }).join('');
     var pick = function (i) {
       slots.querySelectorAll('.xp-slot').forEach(function (b) { b.classList.toggle('on', +b.dataset.i === i); });
@@ -180,7 +193,7 @@
       cta.innerHTML = state.bookings
         ? '<button type="button" class="btn btn-gold">' + L('Book') + ' ' + esc(d.time) + ' <i>→</i></button>'
         : '<a class="btn btn-gold" href="' + enquireHref(title, d) + '">' + L('Enquire for') + ' ' + esc(d.time) + ' <i>→</i></a>';
-      var b = cta.querySelector('button'); if (b) b.onclick = function () { open(d, title); };
+      var b = cta.querySelector('button'); if (b) b.onclick = function () { open(d, title, durs[i]); };
       onBoard(card, d);
     };
     slots.querySelectorAll('.xp-slot').forEach(function (b) { b.onclick = function () { pick(+b.dataset.i); }; });
@@ -266,12 +279,13 @@
       '<div class="yp-wa"><a href="https://wa.me/qr/5NK5SR22CXGNC1" class="btn btn-ghost" target="_blank" rel="noopener">WhatsApp ' + (FR ? 'EAU' : 'UAE') + '</a><a href="https://wa.me/message/CVQVHBO3GXLZP1" class="btn btn-ghost" target="_blank" rel="noopener">WhatsApp FR</a></div></div></details>';
   }
 
-  function open(dep, title) {
+  function open(dep, title, min) {
     state.dep = dep; err.textContent = ''; err.classList.remove('ok', 'wait'); addonsBox(dep);
     modal.querySelector('[data-sx-title]').textContent = title || dep.product;
     var left = dep.seats > 0 ? dep.seats : 0;
     var bt = boatOf(dep);
     modal.querySelector('[data-sx-when]').textContent = dep.date + ' ' + L('at') + ' ' + dep.time + ' ' + L('(Dubai time)')
+      + (min ? ' · ' + (FR ? 'Durée : ' : 'Duration: ') + durText(min) : '')
       + (bt ? ' · ' + (FR ? 'À bord : ' : 'On board: ') + bt[1] : '')
       + (left ? ' · ' + (FR ? left + (left > 1 ? ' places restantes' : ' place restante') : left + (left > 1 ? ' spots left' : ' spot left')) : '');
     var g = guests(dep), age = modal.querySelector('[data-sx-age]');
